@@ -1,5 +1,5 @@
 /* Service Worker - Barbería Los Chamos (PWA) */
-const CACHE_NAME = 'chamos-barbers-shell-v5';
+const CACHE_NAME = 'chamos-barbers-shell-v6';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const SHELL_FILES = [
   './view.js',
   './automatizador.js',
   './controller.js',
+  './faq.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
