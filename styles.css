@@ -1215,17 +1215,48 @@ html, body {
 
 .nequi-pago-box {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
+  text-align: center;
+  gap: 12px;
+  padding: 16px;
   border-radius: var(--radio-lg);
   background: var(--bg-tarjeta);
   border: 1px solid var(--borde-fuerte);
-  flex-wrap: wrap;
 }
 
 .nequi-qr-img {
-  width: 92px;
+  width: 176px;
+  max-width: 100%;
+  height: auto;
+  padding: 8px;
+  background: #ffffff;
+  border-radius: 12px;
+  cursor: zoom-in;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.nequi-qr-img:hover {
+  transform: scale(1.03);
+  box-shadow: 0 14px 30px rgba(96, 165, 250, 0.25);
+}
+
+.nequi-qr-hint {
+  font-size: 0.78rem;
+  color: var(--azul-brillo);
+  margin-top: 2px;
+}
+
+.modal-qr-ampliado-img {
+  display: block;
+  width: min(320px, 78vw);
+  height: auto;
+  margin: 0 auto 12px auto;
+  padding: 12px;
+  background: #ffffff;
+  border-radius: 14px;
+}
   height: 92px;
   border-radius: var(--radio-md);
   object-fit: cover;

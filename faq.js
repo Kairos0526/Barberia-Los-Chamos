@@ -267,9 +267,53 @@
     });
   }
 
+
+  function inicializarZoomQR() {
+    const qrImgs = document.querySelectorAll('.nequi-qr-img');
+    if (!qrImgs.length || document.getElementById('modal-qr-chamos')) return;
+
+    const modalQR = document.createElement('div');
+    modalQR.id = 'modal-qr-chamos';
+    modalQR.className = 'modal-backdrop';
+    modalQR.hidden = true;
+    modalQR.innerHTML = `
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="titulo-qr-chamos">
+        <div class="modal-header">
+          <div>
+            <span class="badge-ok">PAGO CON NEQUI</span>
+            <h2 id="titulo-qr-chamos">Escanear código QR</h2>
+          </div>
+          <button type="button" id="btn-cerrar-qr" class="btn-close" aria-label="Cerrar">✕</button>
+        </div>
+        <img src="nequi-qr.png" alt="Código QR ampliado Chamo Barber Nequi" class="modal-qr-ampliado-img">
+        <p class="faq-footer-texto">Número Nequi: <strong>+57 315 819 7699</strong> · Chamo Barber</p>
+      </div>
+    `;
+    document.body.appendChild(modalQR);
+
+    const cerrarQR = () => {
+      modalQR.hidden = true;
+    };
+
+    qrImgs.forEach((img) => {
+      img.addEventListener('click', () => {
+        modalQR.hidden = false;
+      });
+    });
+
+    modalQR.querySelector('#btn-cerrar-qr').addEventListener('click', cerrarQR);
+    modalQR.addEventListener('click', (e) => {
+      if (e.target === modalQR) cerrarQR();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modalQR.hidden) cerrarQR();
+    });
+  }
+
   function init() {
     inyectarEstilosFAQ();
     inicializarFAQ();
+    inicializarZoomQR();
   }
 
   if (document.readyState === 'loading') {
