@@ -469,8 +469,35 @@ class BarberiaView {
     `).join('');
   }
 
+  _puedeConfirmarAsistenciaAhora(cita) {
+    if (!cita || cita.estado === 'Cancelada' || cita.estado === 'Confirmada' || cita.confirmadaCliente) {
+      return { habilitado: false, motivo: '' };
+    }
+    const partesFecha = String(cita.fecha || '').split('-').map(Number);
+    const partesHora = String(cita.hora || '').split(':').map(Number);
+    if (partesFecha.length !== 3 || partesHora.length < 2) {
+      return { habilitado: false, motivo: 'Disponible 10 min antes de tu cita.' };
+    }
+    const [y, m, d] = partesFecha;
+    const [hh, mm] = partesHora;
+    if ([y, m, d, hh, mm].some(Number.isNaN)) {
+      return { habilitado: false, motivo: 'Disponible 10 min antes de tu cita.' };
+    }
+    const inicioMs = new Date(y, m - 1, d, hh, mm, 0).getTime();
+    const ventanaMs = ((typeof CONFIG_BARBERIA !== 'undefined' && CONFIG_BARBERIA.ventanaConfirmacionMin) || 10) * 60 * 1000;
+    const msRestantes = inicioMs - Date.now();
+    if (msRestantes <= ventanaMs && msRestantes > 0) {
+      return { habilitado: true, motivo: 'Ya puedes confirmar tu asistencia.' };
+    }
+    if (msRestantes <= 0) {
+      return { habilitado: false, motivo: 'La ventana de confirmación ya venció.' };
+    }
+    return { habilitado: false, motivo: 'Se habilita 10 min antes de tu cita.' };
+  }
+
   abrirComprobante(cita) {
     if (!cita) return;
+    const estadoConf = this._puedeConfirmarAsistenciaAhora(cita);
     document.getElementById('contenido-comprobante').innerHTML = `
       <div><strong>Código:</strong> ${this._esc(cita.id)}</div>
       <div><strong>Cliente:</strong> ${this._esc(cita.clienteNombre)} (${this._esc(cita.clienteTelefono)})</div>
@@ -479,10 +506,13 @@ class BarberiaView {
       <div><strong>Fecha y hora:</strong> ${this._esc(this.formatearFechaEspanol(cita.fecha))} · ${this._esc(cita.hora)}</div>
       <div><strong>Método de pago:</strong> ${this._esc(cita.metodoPago)}</div>
       <div><strong>Estado:</strong> ${this._esc(cita.estado)}</div>
-      <div class="paso-sub">Barbería Los Chamos · Mesetas, Meta (Cerca Panadería El Campesino).</div>
+      <div class="paso-sub">${estadoConf.motivo ? this._esc(estadoConf.motivo) + ' · ' : ''}Barbería Los Chamos · Mesetas, Meta.</div>
     `;
     const btnConf = document.getElementById('btn-confirmar-asistencia-modal');
-    if (btnConf) btnConf.disabled = cita.estado === 'Cancelada' || cita.estado === 'Confirmada';
+    if (btnConf) {
+      btnConf.disabled = !estadoConf.habilitado;
+      btnConf.title = estadoConf.motivo || '';
+    }
     document.getElementById('btn-cancelar-cita-modal').disabled = cita.estado === 'Cancelada';
     document.getElementById('modal-comprobante').hidden = false;
   }

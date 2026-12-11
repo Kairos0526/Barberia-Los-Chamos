@@ -512,6 +512,11 @@ class BarberiaController {
 
     document.getElementById('btn-confirmar-asistencia-modal').addEventListener('click', async () => {
       if (!this.citaActualModal) return;
+      const validacion = this.view._puedeConfirmarAsistenciaAhora(this.citaActualModal);
+      if (!validacion.habilitado) {
+        this.view.notificar(validacion.motivo || 'Solo se puede confirmar 10 minutos antes de la cita.');
+        return;
+      }
       const act = await this.model.confirmarAsistenciaCita(this.citaActualModal.id);
       this.citaActualModal = act;
       this.refrescarTodo();

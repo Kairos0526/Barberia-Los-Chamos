@@ -27,8 +27,31 @@ class AutomatizadorCitas {
     return new Date(y, m - 1, d, hh, mm, 0).getTime();
   }
 
+  _reproducirTonoSuave() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+        ctx.resume().catch(() => {});
+      }
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(660, ctx.currentTime);
+      osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.36);
+    } catch (_) {}
+  }
+
   async _dispararNotificacionLocal(tag, titulo, cuerpo, esClienteDuenio = false, esAdmin = false) {
     if (!esClienteDuenio && !esAdmin) return;
+    this._reproducirTonoSuave();
 
     if ('Notification' in window && Notification.permission === 'granted') {
       try {
