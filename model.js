@@ -14,7 +14,7 @@ const CONFIG_BARBERIA = {
   ventanaConfirmacionMin: 10,
   diaDescansoFijo: 2, // Martes (0=Dom, 1=Lun, 2=Mar...)
   apkUrl: 'https://github.com/Kairos0526/Barberia-Los-Chamos/releases/download/v1.1/Los.Chamos.apk',
-  syncEndpointUrl: '',
+  syncEndpointUrl: 'https://barberia-los-chamos-default-rtdb.firebaseio.com/barberia_los_chamos',
   whatsappConsultas: '573178739692',
   destinosWhatsApp: [
     { etiqueta: 'Barbería Los Chamos · El Chamo (+57 317 873 9692)', numero: '573178739692' }
@@ -280,6 +280,25 @@ class BarberiaModel {
         }
       });
     }
+
+    if (CONFIG_BARBERIA.syncEndpointUrl) {
+      this._pollIntervalId = setInterval(() => {
+        this.consultarRemotoSiAplica();
+      }, 5000);
+
+      if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            this.consultarRemotoSiAplica();
+          }
+        });
+      }
+      if (typeof window !== 'undefined') {
+        window.addEventListener('focus', () => {
+          this.consultarRemotoSiAplica();
+        });
+      }
+    }
   }
 
   async emitirTiempoReal(citaNueva = null, eventoTipo = null) {
@@ -306,20 +325,41 @@ class BarberiaModel {
 
   async consultarRemotoSiAplica() {
     if (!CONFIG_BARBERIA.syncEndpointUrl || !navigator.onLine) return;
+    if (this._sincronizandoRemoto) return;
+    this._sincronizandoRemoto = true;
     try {
       const res = await fetch(CONFIG_BARBERIA.syncEndpointUrl + '.json?t=' + Date.now(), { cache: 'no-store' });
       if (!res.ok) return;
       const remoto = await res.json();
       if (!remoto) return;
-      const prevActivas = this.estado.citas.filter(c => c.estado !== 'Cancelada');
-      this.estado = this._mezclarEstado(remoto);
+
+      const mezclado = this._mezclarEstado(remoto);
+      const firmaActual = JSON.stringify(this.estado);
+      const firmaNueva = JSON.stringify(mezclado);
+      if (firmaActual === firmaNueva) return;
+
+      const prevCitas = [...(this.estado.citas || [])];
+      const prevActivas = prevCitas.filter(c => c.estado !== 'Cancelada');
+      const idsPrevios = new Set(prevCitas.map(c => c.id));
+
+      this.estado = mezclado;
       if (this.esDispositivoAdmin) {
         await this.guardarLocalAdmin();
       }
+
+      const nuevaCita = (this.estado.citas || []).find(c => c.estado !== 'Cancelada' && !idsPrevios.has(c.id)) || null;
+      const recienCancelada = (this.estado.citas || []).find(
+        c => c.estado === 'Cancelada' && prevActivas.some(p => p.id === c.id)
+      ) || null;
+      const eventoTipo = nuevaCita ? 'creada' : (recienCancelada ? 'cancelada' : null);
+
       if (typeof this.onCambioRemoto === 'function') {
-        this.onCambioRemoto(this.estado, prevActivas, null, null);
+        this.onCambioRemoto(this.estado, prevActivas, nuevaCita, eventoTipo);
       }
-    } catch (_) {}
+    } catch (_) {
+    } finally {
+      this._sincronizandoRemoto = false;
+    }
   }
 
   esNavegadorMovil(userAgent = (typeof navigator !== 'undefined' ? navigator.userAgent : '')) {
@@ -482,6 +522,10 @@ class BarberiaModel {
   }
 
   async crearCita(datos) {
+    await this.consultarRemotoSiAplica();
+    if (this.estaHoraOcupada(datos.fecha, 'el-chamo', datos.hora)) {
+      throw new Error('HORA_OCUPADA');
+    }
     const barbero = this.estado.barberos[0];
     const cita = {
       id: 'CITA-' + Date.now().toString(36).toUpperCase(),

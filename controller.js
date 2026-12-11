@@ -469,18 +469,29 @@ class BarberiaController {
       await this._solicitarPermisoNotificacionesSiAplica();
 
       const precioFinal = this.model.obtenerPrecioFinal(serv.precio, serv.id);
-      const cita = await this.model.crearCita({
-        servicioId: serv.id,
-        servicioNombre: serv.nombre,
-        servicioDuracion: serv.duracion,
-        fecha: this.fechaISO,
-        hora: this.hora,
-        clienteNombre: nombre,
-        clienteTelefono: telefono,
-        metodoPago: pago,
-        nota,
-        precioFinal
-      });
+      let cita;
+      try {
+        cita = await this.model.crearCita({
+          servicioId: serv.id,
+          servicioNombre: serv.nombre,
+          servicioDuracion: serv.duracion,
+          fecha: this.fechaISO,
+          hora: this.hora,
+          clienteNombre: nombre,
+          clienteTelefono: telefono,
+          metodoPago: pago,
+          nota,
+          precioFinal
+        });
+      } catch (err) {
+        if (err && err.message === 'HORA_OCUPADA') {
+          this.hora = null;
+          this.refrescarTodo();
+          this.view.notificar('Ese horario se acaba de ocupar en otro dispositivo. Elige otra hora.');
+          return;
+        }
+        throw err;
+      }
 
       await this.automatizador.notificarAdminCitaCreada(cita);
 
