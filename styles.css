@@ -1374,9 +1374,9 @@ details.admin-details[open] .admin-summary-hint::after {
 }
 
 
-/* Desplegables de citas por estado y día en Panel Administrador */
+/* Desplegables de citas por estado y subpaneles por día en Panel Administrador */
 .admin-estado-details {
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.03);
   margin-bottom: 12px;
@@ -1389,13 +1389,23 @@ details.admin-details[open] .admin-summary-hint::after {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 13px 15px;
   cursor: pointer;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.05);
+  user-select: none;
 }
 
 .admin-estado-summary::-webkit-details-marker {
   display: none;
+}
+
+.admin-estado-izq,
+.admin-estado-der,
+.admin-dia-izq,
+.admin-dia-der {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .admin-estado-summary .admin-estado-titulo {
@@ -1403,11 +1413,23 @@ details.admin-details[open] .admin-summary-hint::after {
 }
 
 .admin-estado-badge {
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 700;
   padding: 2px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.admin-chevron {
+  display: inline-block;
+  font-size: 0.9rem;
+  opacity: 0.8;
+  transition: transform 0.2s ease;
+}
+
+.admin-estado-details[open] > .admin-estado-summary .admin-chevron,
+.admin-dia-details[open] > .admin-dia-summary .admin-chevron {
+  transform: rotate(180deg);
 }
 
 .admin-estado-body {
@@ -1418,9 +1440,10 @@ details.admin-details[open] .admin-summary-hint::after {
 }
 
 .admin-dia-details {
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-left: 3px solid rgba(212, 175, 55, 0.75);
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.24);
   overflow: hidden;
 }
 
@@ -1434,15 +1457,39 @@ details.admin-details[open] .admin-summary-hint::after {
   cursor: pointer;
   font-weight: 600;
   font-size: 0.92rem;
+  user-select: none;
 }
 
 .admin-dia-summary::-webkit-details-marker {
   display: none;
 }
 
+.admin-dia-pill-num {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: rgba(212, 175, 55, 0.16);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: #f5d77f;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-dia-nombre {
+  line-height: 1.25;
+}
+
 .admin-dia-count {
-  font-size: 0.8rem;
-  opacity: 0.8;
+  font-size: 0.78rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  opacity: 0.9;
+  white-space: nowrap;
 }
 
 .admin-dia-body {
@@ -1450,5 +1497,6 @@ details.admin-details[open] .admin-summary-hint::after {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.015);
 }

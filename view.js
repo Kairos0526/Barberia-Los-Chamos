@@ -54,6 +54,30 @@ class BarberiaView {
     return `${Number(d)}/${Number(m)}`;
   }
 
+  etiquetaSubpanelDiaAdmin(fechaISO, hoyISO) {
+    if (!fechaISO || !/^\d{4}-\d{2}-\d{2}$/.test(fechaISO)) {
+      return fechaISO || 'Fecha sin especificar';
+    }
+    const diasSemana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const dt = new Date(fechaISO + 'T12:00:00');
+    const nombreDia = diasSemana[dt.getDay()] || '';
+    const fechaCorta = this.formatearFechaCorta(fechaISO);
+
+    if (fechaISO === hoyISO) {
+      return `Hoy · ${nombreDia} ${fechaCorta}`;
+    }
+    if (hoyISO && /^\d{4}-\d{2}-\d{2}$/.test(hoyISO)) {
+      const hoyDate = new Date(hoyISO + 'T12:00:00');
+      const mananaDate = new Date(hoyDate);
+      mananaDate.setDate(mananaDate.getDate() + 1);
+      const mananaISO = `${mananaDate.getFullYear()}-${String(mananaDate.getMonth() + 1).padStart(2, '0')}-${String(mananaDate.getDate()).padStart(2, '0')}`;
+      if (fechaISO === mananaISO) {
+        return `Mañana · ${nombreDia} ${fechaCorta}`;
+      }
+    }
+    return `${nombreDia} ${fechaCorta}`;
+  }
+
   cambiarPestaña(vista) {
     const esAdmin = vista === 'admin';
     document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -369,42 +393,69 @@ class BarberiaView {
 
     const bloques = estados.map(est => {
       const delEstado = citas.filter(c => c.estado === est);
-      const porFecha = {};
-      delEstado.forEach(c => {
-        const keyFecha = c.fecha || 'sin-fecha';
-        if (!porFecha[keyFecha]) porFecha[keyFecha] = [];
-        porFecha[keyFecha].push(c);
-      });
-      const fechasOrdenadas = Object.keys(porFecha).sort();
+      let htmlContenidoEstado = '';
 
-      const htmlDiasDesplegables = fechasOrdenadas.length
-        ? fechasOrdenadas.map(f => {
-            const citasDiaOrdenadas = this._ordenarCitasPorHora(porFecha[f]);
-            const etiquetaDia = f === 'sin-fecha' ? 'Fecha sin especificar' : this.etiquetaDinamicaFecha(f, hoyISO);
-            const openAttr = f === hoyISO ? ' open' : '';
-            return `
-              <details class="admin-dia-details"${openAttr}>
-                <summary class="admin-dia-summary">
-                  <span>${this._esc(etiquetaDia)}</span>
-                  <span class="admin-dia-count">${citasDiaOrdenadas.length} ${citasDiaOrdenadas.length === 1 ? 'cita' : 'citas'}</span>
-                </summary>
-                <div class="admin-dia-body">
-                  ${citasDiaOrdenadas.map(c => this._tarjetaCitaHTML(c, true)).join('')}
-                </div>
-              </details>
-            `;
-          }).join('')
-        : `<p class="paso-sub">Sin citas en ${titulosEstado[est].toLowerCase()}.</p>`;
+      if (est === 'Confirmada') {
+        const confirmadasOrdenadas = [...delEstado].sort((a, b) => {
+          const fa = String(a.fecha || '');
+          const fb = String(b.fecha || '');
+          if (fa !== fb) return fa.localeCompare(fb);
+          const ha = String(a.hora || '');
+          const hb = String(b.hora || '');
+          return ha.localeCompare(hb);
+        });
+        htmlContenidoEstado = confirmadasOrdenadas.length
+          ? confirmadasOrdenadas.map(c => this._tarjetaCitaHTML(c, true)).join('')
+          : '<p class="paso-sub">Sin citas en confirmadas.</p>';
+      } else {
+        const porFecha = {};
+        delEstado.forEach(c => {
+          const keyFecha = c.fecha || 'sin-fecha';
+          if (!porFecha[keyFecha]) porFecha[keyFecha] = [];
+          porFecha[keyFecha].push(c);
+        });
+        const fechasOrdenadas = Object.keys(porFecha).sort();
+
+        htmlContenidoEstado = fechasOrdenadas.length
+          ? fechasOrdenadas.map(f => {
+              const citasDiaOrdenadas = this._ordenarCitasPorHora(porFecha[f]);
+              const etiquetaDia = f === 'sin-fecha' ? 'Fecha sin especificar' : this.etiquetaSubpanelDiaAdmin(f, hoyISO);
+              const numDia = /^\d{4}-\d{2}-\d{2}$/.test(f) ? Number(f.split('-')[2]) : '•';
+              return `
+                <details class="admin-dia-details" name="admin-dias-${est.toLowerCase()}">
+                  <summary class="admin-dia-summary">
+                    <span class="admin-dia-izq">
+                      <span class="admin-dia-pill-num">${numDia}</span>
+                      <span class="admin-dia-nombre">${this._esc(etiquetaDia)}</span>
+                    </span>
+                    <span class="admin-dia-der">
+                      <span class="admin-dia-count">${citasDiaOrdenadas.length} ${citasDiaOrdenadas.length === 1 ? 'cita' : 'citas'}</span>
+                      <span class="admin-chevron" aria-hidden="true">▾</span>
+                    </span>
+                  </summary>
+                  <div class="admin-dia-body">
+                    ${citasDiaOrdenadas.map(c => this._tarjetaCitaHTML(c, true)).join('')}
+                  </div>
+                </details>
+              `;
+            }).join('')
+          : `<p class="paso-sub">Sin citas en ${titulosEstado[est].toLowerCase()}.</p>`;
+      }
 
       const abrirCategoriaPorDefecto = est === 'Pendiente' && delEstado.length > 0 ? ' open' : '';
       return `
         <details class="admin-estado-details"${abrirCategoriaPorDefecto}>
           <summary class="admin-estado-summary">
-            <h4 class="admin-estado-titulo">${titulosEstado[est]}</h4>
-            <span class="admin-estado-badge">${delEstado.length}</span>
+            <span class="admin-estado-izq">
+              <h4 class="admin-estado-titulo">${titulosEstado[est]}</h4>
+            </span>
+            <span class="admin-estado-der">
+              <span class="admin-estado-badge">${delEstado.length}</span>
+              <span class="admin-chevron" aria-hidden="true">▾</span>
+            </span>
           </summary>
           <div class="admin-estado-body">
-            ${htmlDiasDesplegables}
+            ${htmlContenidoEstado}
           </div>
         </details>
       `;
