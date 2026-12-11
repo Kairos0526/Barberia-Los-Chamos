@@ -339,6 +339,15 @@ class BarberiaView {
     `;
   }
 
+  _ordenarCitasPorHora(lista) {
+    return [...(lista || [])].sort((a, b) => {
+      const ha = String(a.hora || '');
+      const hb = String(b.hora || '');
+      if (ha !== hb) return ha.localeCompare(hb);
+      return String(a.id || '').localeCompare(String(b.id || ''));
+    });
+  }
+
   renderListaCitas(citas, destinoId, esAdmin = false, hoyISO = '') {
     const cont = document.getElementById(destinoId);
     if (!citas.length) {
@@ -360,36 +369,44 @@ class BarberiaView {
 
     const bloques = estados.map(est => {
       const delEstado = citas.filter(c => c.estado === est);
-      if (est === 'Cancelada') {
-        return `
-          <div class="admin-estado-grupo">
-            <h4 class="admin-estado-titulo">${titulosEstado[est]} (${delEstado.length})</h4>
-            ${delEstado.length ? delEstado.map(c => this._tarjetaCitaHTML(c, true)).join('') : '<p class="paso-sub">Sin citas canceladas.</p>'}
-          </div>
-        `;
-      }
-
       const porFecha = {};
       delEstado.forEach(c => {
-        if (!porFecha[c.fecha]) porFecha[c.fecha] = [];
-        porFecha[c.fecha].push(c);
+        const keyFecha = c.fecha || 'sin-fecha';
+        if (!porFecha[keyFecha]) porFecha[keyFecha] = [];
+        porFecha[keyFecha].push(c);
       });
       const fechasOrdenadas = Object.keys(porFecha).sort();
 
-      const htmlFechas = fechasOrdenadas.length
-        ? fechasOrdenadas.map(f => `
-            <div class="admin-fecha-subgrupo">
-              <span class="admin-fecha-etiqueta">${this._esc(this.etiquetaDinamicaFecha(f, hoyISO))}</span>
-              ${porFecha[f].map(c => this._tarjetaCitaHTML(c, true)).join('')}
-            </div>
-          `).join('')
+      const htmlDiasDesplegables = fechasOrdenadas.length
+        ? fechasOrdenadas.map(f => {
+            const citasDiaOrdenadas = this._ordenarCitasPorHora(porFecha[f]);
+            const etiquetaDia = f === 'sin-fecha' ? 'Fecha sin especificar' : this.etiquetaDinamicaFecha(f, hoyISO);
+            const openAttr = f === hoyISO ? ' open' : '';
+            return `
+              <details class="admin-dia-details"${openAttr}>
+                <summary class="admin-dia-summary">
+                  <span>${this._esc(etiquetaDia)}</span>
+                  <span class="admin-dia-count">${citasDiaOrdenadas.length} ${citasDiaOrdenadas.length === 1 ? 'cita' : 'citas'}</span>
+                </summary>
+                <div class="admin-dia-body">
+                  ${citasDiaOrdenadas.map(c => this._tarjetaCitaHTML(c, true)).join('')}
+                </div>
+              </details>
+            `;
+          }).join('')
         : `<p class="paso-sub">Sin citas en ${titulosEstado[est].toLowerCase()}.</p>`;
 
+      const abrirCategoriaPorDefecto = est === 'Pendiente' && delEstado.length > 0 ? ' open' : '';
       return `
-        <div class="admin-estado-grupo">
-          <h4 class="admin-estado-titulo">${titulosEstado[est]} (${delEstado.length})</h4>
-          ${htmlFechas}
-        </div>
+        <details class="admin-estado-details"${abrirCategoriaPorDefecto}>
+          <summary class="admin-estado-summary">
+            <h4 class="admin-estado-titulo">${titulosEstado[est]}</h4>
+            <span class="admin-estado-badge">${delEstado.length}</span>
+          </summary>
+          <div class="admin-estado-body">
+            ${htmlDiasDesplegables}
+          </div>
+        </details>
       `;
     });
 
