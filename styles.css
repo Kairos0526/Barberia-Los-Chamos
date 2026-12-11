@@ -1295,3 +1295,80 @@ html, body {
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
+
+/* === REDISEÑO 3D MINIMALISTA (CLIENTE) === */
+.escena-card {
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(21, 25, 35, 0.92), rgba(15, 18, 24, 0.96));
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+
+#escena-barberia {
+  max-height: 210px;
+}
+
+.bloque-paso {
+  background: rgba(15, 18, 24, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  border-radius: 18px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+}
+
+.paso-sub {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+/* === PANEL ADMIN MINIMALISTA DESPLEGABLE === */
+details.admin-details {
+  padding: 0;
+  overflow: hidden;
+}
+
+summary.admin-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  cursor: pointer;
+  user-select: none;
+}
+
+summary.admin-summary::-webkit-details-marker {
+  display: none;
+}
+
+summary.admin-summary h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.admin-summary-hint {
+  font-size: 0.78rem;
+  color: var(--texto-sec);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-summary-hint::after {
+  content: "+";
+  font-weight: 800;
+  color: var(--azul-brillo);
+  font-size: 1.05rem;
+}
+
+details.admin-details[open] .admin-summary-hint::after {
+  content: "−";
+  color: var(--rojo);
+}
+
+.admin-details-body {
+  padding: 0 18px 18px 18px;
+  border-top: 1px solid var(--borde);
+  display: grid;
+  gap: 12px;
+}

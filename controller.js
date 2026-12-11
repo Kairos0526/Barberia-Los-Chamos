@@ -129,12 +129,12 @@ class BarberiaController {
     if (btnOpcionApk) {
       if (apkUrl) {
         btnOpcionApk.href = apkUrl;
-        btnOpcionApk.setAttribute('download', 'Chamos.Barbers.apk');
+        btnOpcionApk.setAttribute('download', 'Los.Chamos.apk');
         btnOpcionApk.setAttribute('rel', 'noopener noreferrer');
         btnOpcionApk.hidden = false;
         btnOpcionApk.addEventListener('click', () => {
           this.view.cerrarOpcionesInstalar();
-          this.view.notificar('Descargando Chamos.Barbers.apk...');
+          this.view.notificar('Descargando Los.Chamos.apk...');
         });
       } else {
         btnOpcionApk.hidden = true;

@@ -13,7 +13,7 @@ const CONFIG_BARBERIA = {
   margenEntreCortesMin: 5,
   ventanaConfirmacionMin: 10,
   diaDescansoFijo: 2, // Martes (0=Dom, 1=Lun, 2=Mar...)
-  apkUrl: 'https://github.com/Kairos0526/Chamos-Barber-s/releases/download/v1.1/Chamos.Barbers.apk',
+  apkUrl: 'https://github.com/Kairos0526/Barberia-Los-Chamos/releases/download/v1.1/Los.Chamos.apk',
   syncEndpointUrl: '',
   whatsappConsultas: '573178739692',
   destinosWhatsApp: [

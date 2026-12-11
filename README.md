@@ -12,3 +12,6 @@ Aplicación web progresiva (PWA) para gestión de citas y administración de **B
 - `controller.js`: Lógica de eventos, reservas, búsqueda de citas, administración y exportación/importación JSON.
 - `sw.js`: Service Worker para caché y funcionamiento básico offline.
 - `nequi-qr.png`: Código QR de pago por Nequi (`+57 315 819 7699`).
+
+## Descarga APK
+- Enlace directo: https://github.com/Kairos0526/Barberia-Los-Chamos/releases/download/v1.1/Los.Chamos.apk

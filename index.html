@@ -22,7 +22,7 @@
             <img src="icon-192.png" alt="Logo Barbería Los Chamos">
           </div>
           <div>
-            <p class="brand-location">Mesetas, Meta · Cerca Panadería El Campesino</p>
+            <p class="brand-location">Mesetas, Meta</p>
             <h1>Barbería Los Chamos</h1>
           </div>
         </div>
@@ -60,7 +60,7 @@
         </div>
         <canvas id="escena-barberia" width="720" height="250" aria-label="Escena 3D interactiva de barbería"></canvas>
         <div class="escena-footer">
-          <span id="escena-info" class="escena-info">Toca o arrastra el sillón, barber pole, clipper, tijeras o peine</span>
+          <span id="escena-info" class="escena-info">Toca o arrastra para girar</span>
           <button id="btn-pausar" type="button" class="btn-chip">Pausar</button>
         </div>
       </div>
@@ -72,7 +72,7 @@
           <span class="paso-num">01</span>
           <div>
             <h2>Elige tu servicio</h2>
-            <p class="paso-sub">Barbero El Chamo · Margen de 5 min entre cortes · Precios en COP</p>
+            <p class="paso-sub">El Chamo · Precios en COP</p>
           </div>
         </div>
         <div id="lista-servicios" class="grid-cards"></div>
@@ -83,7 +83,7 @@
           <span class="paso-num">02</span>
           <div>
             <h2>Fecha y horario</h2>
-            <p class="paso-sub">Lun–Dom 8:00 a. m.–1:00 p. m. y 2:00 p. m.–7:00 p. m. · Descanso fijo todos los martes</p>
+            <p class="paso-sub">Lun–Dom 8:00–1:00 y 2:00–7:00 · Cerrado martes</p>
           </div>
         </div>
 
@@ -119,7 +119,7 @@
           <span class="paso-num">03</span>
           <div>
             <h2>Tus datos y confirmación</h2>
-            <p class="paso-sub">Nequi +57 315 819 7699 o Efectivo · WhatsApp +57 317 873 9692</p>
+            <p class="paso-sub">Nequi +57 315 819 7699 o Efectivo</p>
           </div>
         </div>
 
@@ -188,7 +188,7 @@
         <div class="paso-head-between">
           <div>
             <h2>Mis citas</h2>
-            <p class="paso-sub">Consulta tu cita por código o confirma 10 minutos antes de tu turno.</p>
+            <p class="paso-sub">Busca por código o gestiona tu turno.</p>
           </div>
         </div>
 
@@ -207,7 +207,7 @@
         <div class="paso-head-between">
           <div>
             <h2>Acceso Administrador</h2>
-            <p class="paso-sub">Exclusivo para <strong>El Chamo</strong> · Al iniciar sesión se guarda respaldo local en este dispositivo.</p>
+            <p class="paso-sub">Acceso exclusivo para <strong>El Chamo</strong>.</p>
           </div>
           <button id="btn-volver-tienda" type="button" class="btn-chip">Volver</button>
         </div>
@@ -231,7 +231,7 @@
           <div class="paso-head-between">
             <div>
               <h2 id="titulo-perfil-activo">Panel Administrador · El Chamo</h2>
-              <p class="paso-sub">Barbería Los Chamos · Mesetas, Meta · Copia local activada en este dispositivo.</p>
+              <p class="paso-sub">Mesetas, Meta</p>
             </div>
             <div class="acciones-mini">
               <button id="btn-volver-inicio-admin" type="button" class="btn-chip">Ver tienda</button>
@@ -249,9 +249,9 @@
           <div id="toggles-barberos" class="citas-stack"></div>
         </div>
 
-        <div class="bloque-paso">
-          <h3>Calendario · Días que no se trabaja (en lote)</h3>
-          <p class="paso-sub">Todos los martes están en descanso fijo. Marca <strong>uno o varios días</strong> en el calendario y presiona bloquear.</p>
+        <details class="bloque-paso admin-details">
+          <summary class="admin-summary"><h3>Calendario y días cerrados</h3><span class="admin-summary-hint">Martes descanso fijo</span></summary>
+          <div class="admin-details-body">
 
           <div class="campo">
             <label for="sel-alcance-bloqueo">Aplicar bloqueo o descanso a</label>
@@ -281,11 +281,12 @@
           </div>
 
           <div id="lista-dias-bloqueados" class="chips-dias-grid"></div>
-        </div>
+          </div>
+        </details>
 
-        <div class="bloque-paso">
-          <h3>Gestión de cortes y precios</h3>
-          <p class="paso-sub">Modifica precio, nombre o duración, elimina o agrega nuevos trabajos (5 min de margen entre cortes).</p>
+        <details class="bloque-paso admin-details">
+          <summary class="admin-summary"><h3>Cortes y precios</h3><span class="admin-summary-hint">Editar o agregar</span></summary>
+          <div class="admin-details-body">
 
           <div id="lista-servicios-admin" class="citas-stack"></div>
 
@@ -306,10 +307,12 @@
               <button id="btn-agregar-servicio" type="button" class="btn-primario">Agregar servicio</button>
             </div>
           </div>
-        </div>
+          </div>
+        </details>
 
-        <div class="bloque-paso">
-          <h3>Descuentos y promociones</h3>
+        <details class="bloque-paso admin-details">
+          <summary class="admin-summary"><h3>Descuentos y promociones</h3><span class="admin-summary-hint">Rebajas activas</span></summary>
+          <div class="admin-details-body">
           <div class="form-stack">
             <label class="switch-row">
               <input id="chk-descuento-activo" type="checkbox">
@@ -337,16 +340,19 @@
 
             <button id="btn-guardar-descuento" type="button" class="btn-secundario">Guardar descuento</button>
           </div>
-        </div>
+          </div>
+        </details>
 
-        <div class="bloque-paso">
-          <h3>Avisos y eventos</h3>
+        <details class="bloque-paso admin-details">
+          <summary class="admin-summary"><h3>Avisos públicos</h3><span class="admin-summary-hint">Mensajes en tienda</span></summary>
+          <div class="admin-details-body">
           <div class="consulta-codigo-box">
             <input id="inp-nuevo-aviso" type="text" placeholder="Ej. Cerca de Panadería El Campesino · Martes descanso">
             <button id="btn-agregar-aviso" type="button" class="btn-secundario">Publicar</button>
           </div>
           <ul id="lista-avisos-admin" class="avisos-admin-list"></ul>
-        </div>
+          </div>
+        </details>
 
         <div class="bloque-paso">
           <div class="paso-head-between">
@@ -359,7 +365,7 @@
               </label>
             </div>
           </div>
-          <p class="paso-sub">Organizadas por estado (Pendientes, Confirmadas y Canceladas) y por fecha dinámica.</p>
+          <p class="paso-sub">Pendientes, confirmadas y canceladas.</p>
           <div id="lista-citas-admin" class="citas-stack"></div>
         </div>
       </div>
@@ -399,9 +405,9 @@
         </div>
         <button id="btn-cerrar-opciones-instalar" type="button" class="btn-close" aria-label="Cerrar">✕</button>
       </div>
-      <p class="paso-sub">Elige si quieres descargar el instalador APK de GitHub o agregar un acceso directo en tu dispositivo.</p>
+      <p class="paso-sub">Elige cómo instalar la app en tu dispositivo.</p>
       <div class="opciones-instalacion-grid">
-        <a id="btn-opcion-apk" href="https://github.com/Kairos0526/Chamos-Barber-s/releases/download/v1.1/Chamos.Barbers.apk" download="Chamos.Barbers.apk" rel="noopener noreferrer" class="btn-primario">
+        <a id="btn-opcion-apk" href="https://github.com/Kairos0526/Barberia-Los-Chamos/releases/download/v1.1/Los.Chamos.apk" download="Los.Chamos.apk" rel="noopener noreferrer" class="btn-primario">
           Descargar APK
         </a>
         <button id="btn-opcion-acceso-directo" type="button" class="btn-secundario">
