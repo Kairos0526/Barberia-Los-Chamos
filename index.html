@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Barbería Los Chamos · Mesetas, Meta (Colombia)</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-head">
+        <div class="brand">
+          <div id="logo-papa-slot" class="brand-logo-slot" title="Logo - Barbería Los Chamos">
+            <img src="icon-192.png" alt="Logo Barbería Los Chamos">
+          </div>
+          <div>
+            <p class="brand-location">Mesetas, Meta · Cerca Panadería El Campesino</p>
+            <h1>Barbería Los Chamos</h1>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="btn-instalar-pwa" type="button" class="btn-chip btn-install">Instalar App</button>
+          <button id="btn-ir-admin" type="button" class="btn-admin-top" aria-label="Acceso Administrador">
+            <span class="admin-dot"></span>
+            <span>Administrador</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs nav-tabs-2" role="tablist" aria-label="Secciones de clientes">
+        <button type="button" class="nav-tab" data-vista="reservar" aria-selected="true">Reservar cita</button>
+        <button type="button" class="nav-tab" data-vista="citas" aria-selected="false">Mis citas</button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="banner-offline" class="offline-bar" hidden>
+    <span>Sin conexión a internet · Conéctate para consultar horarios en vivo y reservar.</span>
+    <button id="btn-offline-admin" type="button" class="btn-chip">Respaldo Admin</button>
+  </div>
+
+  <main class="container">
+    <div id="banner-avisos" class="avisos-stack"></div>
+
+    <!-- VISTA 1: RESERVAR -->
+    <section id="vista-reservar" class="panel-principal">
+      <div class="escena-card">
+        <div class="escena-top-tag">
+          <span class="dot-live"></span>
+          <span>ESTUDIO EN VIVO · 3D</span>
+        </div>
+        <canvas id="escena-barberia" width="720" height="250" aria-label="Escena 3D interactiva de barbería"></canvas>
+        <div class="escena-footer">
+          <span id="escena-info" class="escena-info">Toca o arrastra el sillón, barber pole, clipper, tijeras o peine</span>
+          <button id="btn-pausar" type="button" class="btn-chip">Pausar</button>
+        </div>
+      </div>
+
+      <div id="caja-turno-express" class="express-card"></div>
+
+      <article class="bloque-paso">
+        <div class="paso-head">
+          <span class="paso-num">01</span>
+          <div>
+            <h2>Elige tu servicio</h2>
+            <p class="paso-sub">Barbero El Chamo · Margen de 5 min entre cortes · Precios en COP</p>
+          </div>
+        </div>
+        <div id="lista-servicios" class="grid-cards"></div>
+      </article>
+
+      <article class="bloque-paso">
+        <div class="paso-head">
+          <span class="paso-num">02</span>
+          <div>
+            <h2>Fecha y horario</h2>
+            <p class="paso-sub">Lun–Dom 8:00 a. m.–1:00 p. m. y 2:00 p. m.–7:00 p. m. · Descanso fijo todos los martes</p>
+          </div>
+        </div>
+
+        <div class="calendario-desplegable-box">
+          <div class="cal-label">
+            <span>Fecha seleccionada</span>
+            <strong id="fecha-legible" class="fecha-legible-pill">Hoy</strong>
+          </div>
+
+          <div class="cal-widget">
+            <div class="cal-nav">
+              <button id="btn-cal-prev" type="button" class="btn-chip" aria-label="Mes anterior">◀</button>
+              <strong id="cal-mes-titulo" class="cal-mes-titulo">Diciembre 2026</strong>
+              <button id="btn-cal-next" type="button" class="btn-chip" aria-label="Mes siguiente">▶</button>
+            </div>
+            <div class="cal-weekdays">
+              <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+            </div>
+            <div id="cal-dias-grid" class="cal-dias-grid"></div>
+            <div class="cal-leyenda">
+              <span><i class="dot-leg libre"></i> Disponible</span>
+              <span><i class="dot-leg seleccionado"></i> Seleccionado</span>
+              <span><i class="dot-leg bloqueado"></i> No se trabaja / Descanso</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="franjas-horarias" class="franjas-stack"></div>
+      </article>
+
+      <article class="bloque-paso" id="paso-confirmacion">
+        <div class="paso-head">
+          <span class="paso-num">03</span>
+          <div>
+            <h2>Tus datos y confirmación</h2>
+            <p class="paso-sub">Nequi +57 315 819 7699 o Efectivo · WhatsApp +57 317 873 9692</p>
+          </div>
+        </div>
+
+        <div id="caja-pago-nequi" class="nequi-pago-box">
+          <img src="nequi-qr.png" alt="Código QR Chamo Barber Nequi" class="nequi-qr-img">
+          <div class="nequi-pago-info">
+            <strong>Chamo Barber · NEQUI</strong>
+            <div class="opcion-meta">Número Nequi: <strong>+57 315 819 7699</strong> · También efectivo</div>
+            <div class="acciones-mini">
+              <button type="button" id="btn-copiar-nequi" class="btn-chip">Copiar número Nequi</button>
+            </div>
+          </div>
+        </div>
+
+        <form id="form-cita" class="form-stack" novalidate>
+          <div class="campo">
+            <label for="inp-nombre">Nombre completo</label>
+            <input id="inp-nombre" type="text" placeholder="Ej. Juan Carlos Rojas" required>
+          </div>
+
+          <div class="campo">
+            <label for="inp-telefono">Celular / WhatsApp (Colombia)</label>
+            <input id="inp-telefono" type="tel" placeholder="Ej. 312 456 7890" required>
+          </div>
+
+          <div class="campos-dobles">
+            <div class="campo">
+              <label for="sel-pago">Método de pago</label>
+              <select id="sel-pago">
+                <option value="Nequi">Nequi (+57 315 819 7699)</option>
+                <option value="Efectivo">Efectivo</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="sel-destino">Enviar a WhatsApp</label>
+              <select id="sel-destino"></select>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="inp-nota">Nota adicional (opcional)</label>
+            <input id="inp-nota" type="text" placeholder="Ej. Degradado medio, barba al ras">
+          </div>
+
+          <div id="resumen-seleccion" class="resumen-card">
+            Selecciona servicio, fecha y hora para ver el resumen.
+          </div>
+
+          <p id="estado-form" class="error-banner" hidden></p>
+
+          <div class="acciones-principales">
+            <button id="btn-confirmar" type="submit" class="btn-primario">Confirmar cita</button>
+            <a id="btn-wa-directo" class="btn-secundario" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+          </div>
+        </form>
+      </article>
+    </section>
+
+    <!-- VISTA 2: MIS CITAS -->
+    <section id="vista-citas" class="panel-principal" hidden>
+      <div class="bloque-paso">
+        <div class="paso-head-between">
+          <div>
+            <h2>Mis citas</h2>
+            <p class="paso-sub">Consulta tu cita por código o confirma 10 minutos antes de tu turno.</p>
+          </div>
+        </div>
+
+        <div class="consulta-codigo-box">
+          <input id="inp-buscar-codigo" type="text" placeholder="Consultar por código · Ej. CITA-XXXX">
+          <button id="btn-buscar-codigo" type="button" class="btn-chip">Buscar</button>
+        </div>
+
+        <div id="lista-mis-citas" class="citas-stack"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: PANEL ADMINISTRADOR (EL CHAMO) -->
+    <section id="vista-admin" class="panel-principal" hidden>
+      <div id="bloqueo-pin" class="bloque-paso pin-panel">
+        <div class="paso-head-between">
+          <div>
+            <h2>Acceso Administrador</h2>
+            <p class="paso-sub">Exclusivo para <strong>El Chamo</strong> · Al iniciar sesión se guarda respaldo local en este dispositivo.</p>
+          </div>
+          <button id="btn-volver-tienda" type="button" class="btn-chip">Volver</button>
+        </div>
+
+        <div class="form-stack">
+          <div class="campo">
+            <label for="inp-admin-usuario">Usuario</label>
+            <input id="inp-admin-usuario" type="text" value="El Chamo" readonly>
+          </div>
+          <div class="campo">
+            <label for="inp-pin">PIN de acceso</label>
+            <input id="inp-pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••">
+          </div>
+          <p id="err-pin" class="error-banner" hidden></p>
+          <button id="btn-entrar-panel" type="button" class="btn-primario">Ingresar como El Chamo</button>
+        </div>
+      </div>
+
+      <div id="panel-administracion" class="panel-principal" hidden>
+        <div class="bloque-paso">
+          <div class="paso-head-between">
+            <div>
+              <h2 id="titulo-perfil-activo">Panel Administrador · El Chamo</h2>
+              <p class="paso-sub">Barbería Los Chamos · Mesetas, Meta · Copia local activada en este dispositivo.</p>
+            </div>
+            <div class="acciones-mini">
+              <button id="btn-volver-inicio-admin" type="button" class="btn-chip">Ver tienda</button>
+              <button id="btn-salir-panel" type="button" class="btn-chip">Cerrar sesión</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bloque-paso">
+          <h3>Disponibilidad de hoy · Barbero El Chamo</h3>
+          <label class="switch-row">
+            <input id="chk-cerrado-hoy" type="checkbox">
+            <span><strong>Hoy no trabajamos</strong> (cierra la barbería por hoy)</span>
+          </label>
+          <div id="toggles-barberos" class="citas-stack"></div>
+        </div>
+
+        <div class="bloque-paso">
+          <h3>Calendario · Días que no se trabaja (en lote)</h3>
+          <p class="paso-sub">Todos los martes están en descanso fijo. Marca <strong>uno o varios días</strong> en el calendario y presiona bloquear.</p>
+
+          <div class="campo">
+            <label for="sel-alcance-bloqueo">Aplicar bloqueo o descanso a</label>
+            <select id="sel-alcance-bloqueo"></select>
+          </div>
+
+          <div class="cal-widget">
+            <div class="cal-nav">
+              <button id="btn-admin-cal-prev" type="button" class="btn-chip" aria-label="Mes anterior">◀</button>
+              <strong id="admin-cal-mes-titulo" class="cal-mes-titulo">Diciembre 2026</strong>
+              <button id="btn-admin-cal-next" type="button" class="btn-chip" aria-label="Mes siguiente">▶</button>
+            </div>
+            <div class="cal-weekdays">
+              <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+            </div>
+            <div id="admin-cal-dias-grid" class="cal-dias-grid"></div>
+            <div class="cal-leyenda">
+              <span><i class="dot-leg libre"></i> Laborable</span>
+              <span><i class="dot-leg preseleccionado"></i> Marcado para bloquear</span>
+              <span><i class="dot-leg bloqueado"></i> Ya bloqueado</span>
+            </div>
+          </div>
+
+          <div class="acciones-mini">
+            <button id="btn-bloquear-lote" type="button" class="btn-primario">Bloquear días seleccionados (0)</button>
+            <button id="btn-limpiar-lote" type="button" class="btn-chip">Limpiar selección</button>
+          </div>
+
+          <div id="lista-dias-bloqueados" class="chips-dias-grid"></div>
+        </div>
+
+        <div class="bloque-paso">
+          <h3>Gestión de cortes y precios</h3>
+          <p class="paso-sub">Modifica precio, nombre o duración, elimina o agrega nuevos trabajos (5 min de margen entre cortes).</p>
+
+          <div id="lista-servicios-admin" class="citas-stack"></div>
+
+          <div class="nuevo-servicio-box">
+            <h4>Agregar nuevo corte o trabajo</h4>
+            <div class="campos-dobles">
+              <div class="campo">
+                <label for="inp-nuevo-serv-nombre">Nombre del servicio</label>
+                <input id="inp-nuevo-serv-nombre" type="text" placeholder="Ej. Corte + cejas">
+              </div>
+              <div class="campo">
+                <label for="inp-nuevo-serv-precio">Precio (COP)</label>
+                <input id="inp-nuevo-serv-precio" type="number" min="1000" step="1000" placeholder="Ej. 25000">
+              </div>
+            </div>
+            <div class="cal-control-row">
+              <input id="inp-nuevo-serv-duracion" type="text" placeholder="Duración aprox. (Ej. 30 min)">
+              <button id="btn-agregar-servicio" type="button" class="btn-primario">Agregar servicio</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bloque-paso">
+          <h3>Descuentos y promociones</h3>
+          <div class="form-stack">
+            <label class="switch-row">
+              <input id="chk-descuento-activo" type="checkbox">
+              <span>Activar descuento promocional</span>
+            </label>
+            <div class="campos-dobles">
+              <div class="campo">
+                <label for="inp-desc-titulo">Título de la promo</label>
+                <input id="inp-desc-titulo" type="text" placeholder="Ej. Promo en Mesetas">
+              </div>
+              <div class="campo">
+                <label for="inp-desc-pct">Porcentaje (%)</label>
+                <input id="inp-desc-pct" type="number" min="0" max="80" step="5" placeholder="15">
+              </div>
+            </div>
+
+            <div class="campo">
+              <div class="paso-head-between">
+                <label>Cortes incluidos en este descuento</label>
+                <button id="btn-desc-todos-servicios" type="button" class="btn-chip">Seleccionar todos</button>
+              </div>
+              <p class="paso-sub">Elige uno, varios o todos los cortes a los que se les aplicará la rebaja.</p>
+              <div id="lista-desc-servicios" class="chips-servicios-grid"></div>
+            </div>
+
+            <button id="btn-guardar-descuento" type="button" class="btn-secundario">Guardar descuento</button>
+          </div>
+        </div>
+
+        <div class="bloque-paso">
+          <h3>Avisos y eventos</h3>
+          <div class="consulta-codigo-box">
+            <input id="inp-nuevo-aviso" type="text" placeholder="Ej. Cerca de Panadería El Campesino · Martes descanso">
+            <button id="btn-agregar-aviso" type="button" class="btn-secundario">Publicar</button>
+          </div>
+          <ul id="lista-avisos-admin" class="avisos-admin-list"></ul>
+        </div>
+
+        <div class="bloque-paso">
+          <div class="paso-head-between">
+            <h3>Citas registradas y respaldo</h3>
+            <div class="acciones-mini">
+              <button id="btn-exportar-json" type="button" class="btn-chip">Exportar JSON</button>
+              <label class="btn-chip file-btn">
+                Importar
+                <input id="inp-importar-json" type="file" accept="application/json" hidden>
+              </label>
+            </div>
+          </div>
+          <p class="paso-sub">Organizadas por estado (Pendientes, Confirmadas y Canceladas) y por fecha dinámica.</p>
+          <div id="lista-citas-admin" class="citas-stack"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <a id="btn-wa-flotante" class="wa-float-btn" href="#" target="_blank" rel="noopener" aria-label="Consultar por WhatsApp">
+    <span class="wa-float-badge">WA</span>
+    <span>Preguntas</span>
+  </a>
+
+  <div id="modal-comprobante" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="titulo-comprobante">
+      <div class="modal-header">
+        <div>
+          <span class="badge-ok">BARBERÍA LOS CHAMOS · COMPROBANTE</span>
+          <h2 id="titulo-comprobante">Cita</h2>
+        </div>
+        <button id="btn-cerrar-modal" type="button" class="btn-close" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div id="contenido-comprobante" class="ticket-box"></div>
+
+      <div class="modal-actions">
+        <button id="btn-confirmar-asistencia-modal" type="button" class="btn-secundario">Confirmar asistencia</button>
+        <button id="btn-ics" type="button" class="btn-chip">Guardar en calendario</button>
+        <button id="btn-copiar-link" type="button" class="btn-chip">Copiar enlace</button>
+        <button id="btn-cancelar-cita-modal" type="button" class="btn-primario">Cancelar cita</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Selector de instalación: Descargar APK o Acceso Directo -->
+  <div id="modal-opciones-instalar" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="titulo-opciones-instalar">
+      <div class="modal-header">
+        <div>
+          <span class="badge-ok">BARBERÍA LOS CHAMOS · INSTALACIÓN</span>
+          <h2 id="titulo-opciones-instalar">¿Cómo deseas instalar?</h2>
+        </div>
+        <button id="btn-cerrar-opciones-instalar" type="button" class="btn-close" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="paso-sub">Elige si quieres descargar el instalador APK de GitHub o agregar un acceso directo en tu dispositivo.</p>
+      <div class="opciones-instalacion-grid">
+        <a id="btn-opcion-apk" href="https://github.com/Kairos0526/Chamos-Barber-s/releases/download/v1.1/Chamos.Barbers.apk" download="Chamos.Barbers.apk" rel="noopener noreferrer" class="btn-primario">
+          Descargar APK
+        </a>
+        <button id="btn-opcion-acceso-directo" type="button" class="btn-secundario">
+          Acceso directo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guía visual si el usuario está en Opera o iOS -->
+  <div id="modal-guia-instalar" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="titulo-guia-instalar">
+      <div class="modal-header">
+        <div>
+          <span class="badge-ok">INSTALAR EN TU TELÉFONO</span>
+          <h2 id="titulo-guia-instalar">Agregar Barbería Los Chamos al inicio</h2>
+        </div>
+        <button id="btn-cerrar-guia" type="button" class="btn-close" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="ticket-box">
+        <div><strong>1.</strong> Toca el menú de tu navegador (<strong>⋮</strong> o el ícono de compartir).</div>
+        <div><strong>2.</strong> Elige <strong>Agregar a pantalla de inicio</strong> o <strong>Instalar aplicación</strong>.</div>
+        <div><strong>3.</strong> Confirma y abre <strong>Barbería Los Chamos</strong> desde el inicio de tu teléfono.</div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-entendido-guia" type="button" class="btn-primario">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="notificacion" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="model.js"></script>
+  <script src="view.js"></script>
+  <script src="automatizador.js"></script>
+  <script src="controller.js"></script>
+</body>
+</html>
