@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.netlify.barberia_los_chamos.twa",
+        "sha256_cert_fingerprints": ["33:10:9F:70:B4:CF:9D:DA:77:48:15:89:75:63:B7:AF:DA:FD:A9:FC:F2:3E:1C:CF:4D:C9:AE:EE:F4:31:6D:13"]
+      }
+    }]
